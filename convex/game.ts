@@ -1,7 +1,7 @@
-import { mutation, query, internalMutation } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { SLOT_SYMBOLS, PAYLINES, SymbolType, WinResult } from "../shared/slot-logic";
+import { generateGrid, evaluateWin, WinResult } from "../shared/slot-logic";
 export const getOrCreateProfile = mutation({
   args: {},
   handler: async (ctx) => {
@@ -45,59 +45,22 @@ export const playSpin = mutation({
       .unique();
     if (!profile) throw new Error("Profile not found");
     if (profile.balance < args.bet) throw new Error("Insufficient balance");
-    // 1. Deduct bet
-    const newBalanceAfterBet = profile.balance - args.bet;
-    // 2. Generate Grid
-    const totalWeight = SLOT_SYMBOLS.reduce((sum, s) => sum + s.weight, 0);
-    const grid: SymbolType[][] = [];
-    for (let col = 0; col < 5; col++) {
-      const column: SymbolType[] = [];
-      for (let row = 0; row < 3; row++) {
-        const random = Math.random() * totalWeight;
-        let currentWeight = 0;
-        for (const symbol of SLOT_SYMBOLS) {
-          currentWeight += symbol.weight;
-          if (random <= currentWeight) {
-            column.push(symbol);
-            break;
-          }
-        }
-      }
-      grid.push(column);
-    }
-    // 3. Evaluate Win
-    let totalWin = 0;
-    const winningLines: number[] = [];
-    const winningSymbols: { col: number; row: number }[] = [];
-    PAYLINES.forEach((line, lineIdx) => {
-      const firstSymbol = grid[0][line[0]];
-      let matchCount = 1;
-      for (let col = 1; col < 5; col++) {
-        if (grid[col][line[col]].id === firstSymbol.id) {
-          matchCount++;
-        } else {
-          break;
-        }
-      }
-      if (matchCount >= 3) {
-        const payout = Math.floor(firstSymbol.multiplier * (matchCount / 3) * args.bet);
-        totalWin += payout;
-        winningLines.push(lineIdx);
-        for (let i = 0; i < matchCount; i++) {
-          winningSymbols.push({ col: i, row: line[i] });
-        }
-      }
-    });
-    // 4. Update Profile
-    const finalBalance = newBalanceAfterBet + totalWin;
+    // 1. Deduct bet securely
+    const balanceAfterBet = profile.balance - args.bet;
+    // 2. Generate Grid using shared deterministic logic
+    const grid = generateGrid();
+    // 3. Evaluate Win using shared logic
+    const result = evaluateWin(grid, args.bet);
+    // 4. Update Profile with new balance and stats
+    const finalBalance = balanceAfterBet + result.totalWin;
     await ctx.db.patch(profile._id, {
       balance: finalBalance,
       totalSpins: profile.totalSpins + 1,
-      biggestWin: Math.max(profile.biggestWin, totalWin),
+      biggestWin: Math.max(profile.biggestWin, result.totalWin),
     });
     return {
       grid,
-      result: { totalWin, winningLines, winningSymbols } as WinResult,
+      result: result as WinResult,
       newBalance: finalBalance
     };
   },
