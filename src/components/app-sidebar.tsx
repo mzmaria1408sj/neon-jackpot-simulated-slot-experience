@@ -1,6 +1,5 @@
-/* This is a demo sidebar. **COMPULSORY** Edit this file to customize the sidebar OR remove it from appLayout OR don't use appLayout at all */
 import React from "react";
-import { Home, Layers, Compass, Star, Settings, LifeBuoy } from "lucide-react";
+import { Home, Trophy, Info, Settings, User } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Sidebar,
@@ -9,62 +8,56 @@ import {
   SidebarGroup,
   SidebarHeader,
   SidebarSeparator,
-  SidebarInput,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarMenuAction,
-  SidebarMenuBadge,
 } from "@/components/ui/sidebar";
-
+import { SignOutButton } from "./SignOutButton";
 const navItems = [
-  { label: "Home", path: "/", icon: Home },
-  { label: "About", path: "/about", icon: Compass },
+  { label: "Game Arena", path: "/", icon: Home },
+  { label: "Leaderboard", path: "/leaderboard", icon: Trophy },
+  { label: "About", path: "/about", icon: Info },
 ];
-
 export function AppSidebar(): JSX.Element {
   const { pathname } = useLocation();
-
   return (
-    <Sidebar>
-      <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-1">
-          <div className="h-6 w-6 rounded-md bg-gradient-to-br from-indigo-500 to-purple-500" />
-          <span className="text-sm font-medium">Demo Sidebar</span>
+    <Sidebar className="border-r-white/5 bg-[#0f0c29]/95 text-white">
+      <SidebarHeader className="border-b border-white/5 py-6">
+        <div className="flex items-center gap-3 px-4">
+          <div className="h-8 w-8 rounded-lg bg-neon-pink shadow-neon-pink flex items-center justify-center">
+            <span className="font-black italic text-white">N</span>
+          </div>
+          <span className="text-lg font-black tracking-tighter uppercase italic">
+            Neon <span className="text-neon-pink">Jackpot</span>
+          </span>
         </div>
-        <SidebarInput placeholder="Search" />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="py-4">
         <SidebarGroup>
+          <SidebarGroupLabel className="text-white/40 uppercase text-[10px] font-black tracking-widest px-4 mb-2">Navigation</SidebarGroupLabel>
           <SidebarMenu>
             {navItems.map((item) => (
               <SidebarMenuItem key={item.path}>
-                <SidebarMenuButton asChild isActive={pathname === item.path}>
-                  <Link to={item.path}><item.icon /> <span>{item.label}</span></Link>
+                <SidebarMenuButton 
+                  asChild 
+                  isActive={pathname === item.path}
+                  className={pathname === item.path ? "bg-neon-pink/10 text-neon-pink" : "text-white/60 hover:text-white hover:bg-white/5"}
+                >
+                  <Link to={item.path} className="flex items-center gap-3 font-bold uppercase tracking-tight text-xs">
+                    <item.icon className="h-4 w-4" /> 
+                    <span>{item.label}</span>
+                  </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
         </SidebarGroup>
-
-        <SidebarSeparator />
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Quick Links</SidebarGroupLabel>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === "/"}>
-                <Link to="/"><Star /> <span>Starred</span></Link>
-              </SidebarMenuButton>
-              <SidebarMenuBadge>5</SidebarMenuBadge>
-            </SidebarMenuItem>
-
-          </SidebarMenu>
-        </SidebarGroup>
+        <SidebarSeparator className="bg-white/5 my-4" />
       </SidebarContent>
-      <SidebarFooter>
-        <div className="px-2 text-xs text-muted-foreground">A simple shadcn sidebar</div>
+      <SidebarFooter className="border-t border-white/5 p-4 flex flex-col gap-4">
+        <SignOutButton />
+        <div className="text-[10px] text-white/30 text-center uppercase tracking-widest">v1.0.0 &bull; Beta</div>
       </SidebarFooter>
     </Sidebar>
   );

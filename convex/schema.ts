@@ -1,8 +1,6 @@
-
 import { defineSchema, defineTable } from "convex/server";
 import { authTables } from "@convex-dev/auth/server";
 import { v } from "convex/values";
-
 const applicationTables = {
   files: defineTable({
     userId: v.id("users"),
@@ -15,8 +13,16 @@ const applicationTables = {
   })
     .index("by_userId_uploadedAt", ["userId", "uploadedAt"])
     .index("by_userId_storageId", ["userId", "storageId"]),
+  profiles: defineTable({
+    userId: v.id("users"),
+    username: v.string(),
+    balance: v.number(),
+    totalSpins: v.number(),
+    biggestWin: v.number(),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_balance", ["balance"]),
 };
-
 export default defineSchema({
   ...authTables,
   ...applicationTables,
