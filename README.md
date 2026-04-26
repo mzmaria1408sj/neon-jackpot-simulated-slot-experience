@@ -1,6 +1,6 @@
 # Neon Jackpot Slots
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mzmaria1408sj/neon-jackpot-simulated-slot-experience)
 
 A production-ready full-stack application boilerplate built on Cloudflare Workers. Features a modern React frontend with Tailwind CSS and shadcn/ui, Convex for realtime backend with authentication (email/password/OTP, anonymous), file storage, and secure API routes powered by Hono.
 
@@ -106,7 +106,7 @@ This runs:
      wrangler deploy
      ```
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mzmaria1408sj/neon-jackpot-simulated-slot-experience)
 
 **Custom Domain**: Configure in Cloudflare Pages/Workers dashboard.
 
